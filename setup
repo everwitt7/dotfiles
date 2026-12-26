@@ -9,8 +9,8 @@ if [[ $# == 1 && $1 == --update ]]; then
     { print -u2 'Update requires a clean main branch in ~/dotfiles.'; exit 1; }
   previous=$(git rev-parse HEAD)
   git -c credential.helper= pull --ff-only https://github.com/everwitt7/dotfiles.git main
-  # Run the just-downloaded bootstrap. Use the previous revision to distinguish
-  # local preferences from unmodified copies installed by the last setup.
+  # Run the just-downloaded bootstrap. Use the pre-pull history to
+  # distinguish local edits from older unmodified settings.
   exec "$repo/bootstrap.zsh" --setup "--from=$previous"
 fi
 exec "$repo/bootstrap.zsh" --setup "$@"

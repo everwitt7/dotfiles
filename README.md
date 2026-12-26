@@ -116,8 +116,20 @@ Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings 
 Run **`dotsup`** in a new terminal, or use `~/dotfiles/setup --update`. This pulls public main with a fast-forward only, then previews the plan. It requires a clean checkout on main. To review incoming code first, use `git fetch origin` and `git diff HEAD..origin/main` in the checkout. Zsh loads tracked scripts directly the next time it starts.
 
 - Homebrew installs **any missing entries** from the current Brewfile. It skips routine upgrades of installed packages. Dependencies may still change if required. Removing an entry from the Brewfile leaves the installed app in place.
-- Matching files stay untouched. New Git, terminal and Zed defaults replace copies that match the previous revision. Edited copies show up as **Keep local** for manual merging. A full `~/dotfiles/setup` offers to back up and replace those edits.
+- Matching files stay untouched. New Git, terminal and Zed defaults replace copies that exactly match a previous version of the same file, even after a separate pull. Edited copies show up as **Keep local** for manual merging. A full `~/dotfiles/setup` offers to back up and replace those edits.
 - A previously disabled maintenance schedule stays disabled during updates. A full setup enables it again.
+
+### Refresh WezTerm alone
+
+A plain `git pull` changes the checkout. WezTerm reads a separate copy at `~/.config/wezterm/wezterm.lua`. To back up and replace just that copy, run the following from the updated checkout.
+
+```sh
+./install --wezterm-only --backup --apply
+```
+
+Press **Ctrl+Shift+R** in WezTerm to reload. If the old font persists, check [WezTerm's config search order](https://wezterm.org/config/files.html) for overrides.
+
+### Offline snapshots
 
 A bundle is a snapshot. To switch a bundle clone to GitHub, run `git remote set-url origin https://github.com/everwitt7/dotfiles.git`. Run `./test.zsh` for offline tests in temporary homes with simulated package installs and scheduling.
 

@@ -177,4 +177,18 @@ git -C "$clone" -c user.name=Test -c user.email=test@example.invalid commit -qam
 sandbox_setup "$HOME/dotfiles/setup" --update <<<y
 [[ $(<"$HOME/.config/zed/settings.json") == 'local preferences' && ! -e $HOME/loaded ]]
 cmp "$clone/terminal/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
+# A manual pull before dotsup still leaves the previous installed copy.
+git -C "$clone" show HEAD~1:terminal/wezterm.lua > "$HOME/.config/wezterm/wezterm.lua"
+sandbox_setup "$HOME/dotfiles/setup" --update <<<y
+cmp "$clone/terminal/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
+[[ $(<"$HOME/.config/zed/settings.json") == 'local preferences' ]]
+# A focused repair backs up WezTerm without touching any other config.
+export HOME="$tmp/wezterm only"
+mkdir -p "$HOME/.config/wezterm"
+print 'custom' > "$HOME/.config/wezterm/wezterm.lua"
+"$root/install" --wezterm-only --backup --apply >/dev/null
+cmp "$root/terminal/wezterm.lua" "$HOME/.config/wezterm/wezterm.lua"
+backups=("$HOME"/.dotfiles-backup.*)
+[[ $(<"$backups[1]/.config/wezterm/wezterm.lua") == custom ]]
+[[ ! -e $HOME/.zshrc && ! -e $HOME/.tmux.conf && ! -e $HOME/.config/zsh && ! -e $HOME/.config/ghostty ]]
 print 'Passed fresh setup, retry, check-only mode, maintenance, incremental update, startup, backups and symlink checks.'

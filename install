@@ -4,7 +4,7 @@ emulate -LR zsh
 setopt errexit nounset pipefail
 umask 077
 root=${0:A:h}
-apply=0 backup=0 maintenance=0 previous=''
+apply=0 backup=0 maintenance=0 wezterm_only=0 previous=''
 typeset -a files=(.zshrc .config/zsh/projects.zsh)
 typeset -aU files
 typeset -A sources=(
@@ -25,13 +25,18 @@ for arg in "$@"; do
     --backup) backup=1 ;;
     --maintenance) maintenance=1 ;;
     --git) files+=(.config/git/{config,ignore}) ;;
+    --wezterm-only) wezterm_only=1 ;;
     --terminal) files+=(.tmux.conf .config/wezterm/wezterm.lua .config/ghostty/config) ;;
     --zed) files+=(.config/zed/{keymap,settings}.json) ;;
     --all) files+=("${(@ok)sources}") ;;
-    *) print -u2 'Usage: ./install [--git] [--terminal] [--zed] [--all] [--maintenance] [--backup] [--apply]'; exit 2 ;;
+    *) print -u2 'Usage: ./install [--git] [--terminal] [--wezterm-only] [--zed] [--all] [--maintenance] [--backup] [--apply]'; exit 2 ;;
   esac
 done
 
+if (( wezterm_only )); then
+  (( !maintenance && ${#files} == 2 )) || { print -u2 'Use --wezterm-only without other groups.'; exit 2; }
+  files=(.config/wezterm/wezterm.lua)
+fi
 if (( maintenance )); then
   sources[bin/brewup]=maintenance/brewup
   sources[Library/LaunchAgents/local.dotfiles.brewup.plist]=maintenance/local.dotfiles.brewup.plist
@@ -45,6 +50,15 @@ render() {
     .zshrc) print -r -- "source ${(q)src}" ;;
     *) cat "$src" ;;
   esac
+}
+
+# A manual pull or interrupted setup may have advanced HEAD before the
+# installed copy was refreshed. Match exact contents at this path only.
+matches_shared_copy() {
+  local src=$1 blob
+  blob=$(git -C "$root" hash-object --no-filters -- "$2") || return 1
+  git -C "$root" rev-list --objects "$previous" -- "$src" |
+    grep -Fx -- "$blob $src" >/dev/null
 }
 
 if [[ $HOME != /* || ${HOME:a} == / || ! -d $HOME ]]; then
@@ -79,7 +93,7 @@ for file in "${files[@]}"; do
     print "Current $dest"
     continue
   elif [[ -n $previous && ${sources[$file]} == (git|terminal|zed)/* ]] &&
-       ! git -C "$root" show "$previous:${sources[$file]}" 2>/dev/null | cmp -s - "$dest"; then
+       ! matches_shared_copy "${sources[$file]}" "$dest"; then
     print "Keep local $dest (edited on this Mac)"
     continue
   elif (( backup )); then
@@ -116,4 +130,8 @@ for file in "${changes[@]}"; do
   if [[ $file == bin/brewup ]]; then chmod 700 "$tmp"; fi
   mv -f "$tmp" "$dest"
 done
-print 'Installed. Open a new terminal to use these settings.'
+if (( wezterm_only )); then
+  print 'Installed WezTerm settings. Press Ctrl+Shift+R in WezTerm to reload.'
+else
+  print 'Installed. Open a new terminal to use these settings.'
+fi
