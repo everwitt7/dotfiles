@@ -1,0 +1,16 @@
+[init]
+    defaultBranch = main
+[pull]
+    rebase = false
+[merge]
+    conflictStyle = diff3
+[diff]
+    colorMoved = default
+[alias]
+    co = checkout
+    st = status
+    ci = commit
+    br = branch
+    unstage = restore --staged
+    last = log -1 HEAD
+    tree = log --oneline --graph --decorate --all

@@ -1,0 +1,12 @@
+# Optional tools used by the interactive shell. Nothing runs this at login.
+brew "pure"
+brew "tmux"
+brew "neovim"
+brew "helix"
+brew "lazygit"
+brew "gh"
+brew "zoxide"
+brew "ripgrep"
+brew "fzf"
+brew "bat"
+brew "uv"

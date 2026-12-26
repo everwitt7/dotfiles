@@ -1,0 +1,17 @@
+.DS_Store
+*.local
+*.local.*
+*.bak
+*.backup*
+*.swp
+*.bundle
+*~
+.env*
+.zsh_history
+.zcompdump*
+.ssh/
+*.pem
+*.key
+*.p12
+*.ovpn
+*.tblk/

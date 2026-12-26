@@ -1,0 +1,115 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+    "diff_view_style": "split",
+    "cli_default_open_behavior": "new_window",
+    "agent_servers": {
+        "codex-acp": {
+            "type": "registry"
+        },
+        "claude-acp": {
+            "type": "registry",
+        },
+    },
+    "agent": {
+        "notify_when_agent_waiting": "never",
+        "play_sound_when_agent_done": "never",
+        "threads_sidebar": {
+            "position": "left"
+        },
+        "dock": "right",
+        "favorite_models": [],
+        "inline_assistant_model": {
+            "provider": "ollama",
+            "model": "codellama:7b",
+            "enable_thinking": false,
+        },
+        "model_parameters": [],
+    },
+    "agent_ui_font_size": 14,
+    "agent_buffer_font_size": 12,
+    "indent_guides": {
+        "line_width": 1,
+    },
+    "tab_size": 4,
+    "toolbar": {
+        "agent_review": false,
+        "selections_menu": false,
+        "quick_actions": false,
+        "breadcrumbs": true,
+    },
+    "gutter": {
+        "min_line_number_digits": 2,
+        "line_numbers": true,
+    },
+    "ui_font_size": 11.0,
+    "icon_theme": {
+        "mode": "light",
+        "light": "Zed (Default)",
+        "dark": "Zed (Default)"
+    },
+    "ui_font_weight": 450.0,
+    "disable_ai": false,
+    "buffer_font_size": 11.0,
+    "theme": {
+        "mode": "system",
+        "light": "Gruvbox Light Soft",
+        "dark": "Gruvbox Dark Hard"
+    },
+    "title_bar": {
+        "show_sign_in": false,
+        "show_onboarding_banner": false,
+        "show_user_picture": false,
+    },
+    "project_panel": {
+        "dock": "left",
+        "indent_size": 11,
+    },
+    "file_finder": {
+        "include_ignored": "all",
+    },
+    "search": {
+        "include_ignored": true,
+    },
+    "lsp": {
+        "basedpyright": {
+            "settings": {
+                "basedpyright.analysis": {
+                    "typeCheckingMode": "off",
+                },
+            },
+        },
+    },
+    "file_scan_inclusions": ["code/**"],
+    "scrollbar": {
+        "show": "never",
+    },
+    "tab_bar": {
+        "show_nav_history_buttons": false,
+    },
+    "git": {
+        "inline_blame": {
+            "enabled": false,
+        },
+    },
+    "git_panel": {
+        "dock": "right",
+    },
+    "telemetry": {
+        "diagnostics": false,
+        "metrics": false,
+    },
+    "edit_predictions": {
+        "allow_data_collection": "no",
+        "provider": "none",
+        "ollama": {
+            "model": "maternion/sweep-next-edit-1.5B:latest",
+        },
+    },
+}

@@ -1,0 +1,102 @@
+#!/bin/zsh -f
+# No packages, networking or elevated permissions. Preview is the default.
+emulate -LR zsh
+setopt errexit nounset pipefail
+umask 077
+root=${0:A:h}
+apply=0 backup=0
+typeset -a files=(.zprofile .zshrc)
+typeset -aU files
+typeset -A sources=(
+  .zprofile                 zsh/profile.zsh
+  .zshrc                    zsh/interactive.zsh
+  .config/git/config        git/config
+  .config/git/ignore        git/ignore
+  .tmux.conf                terminal/tmux.conf
+  .config/wezterm/wezterm.lua terminal/wezterm.lua
+  .config/ghostty/config    terminal/ghostty
+  .config/zed/keymap.json   zed/keymap.json
+  .config/zed/settings.json zed/settings.json
+)
+for arg in "$@"; do
+  case "$arg" in
+    --apply) apply=1 ;;
+    --backup) backup=1 ;;
+    --git) files+=(.config/git/{config,ignore}) ;;
+    --terminal) files+=(.tmux.conf .config/wezterm/wezterm.lua .config/ghostty/config) ;;
+    --zed) files+=(.config/zed/{keymap,settings}.json) ;;
+    --all) files+=("${(@ok)sources}") ;;
+    *) print -u2 'Usage: ./install [--git] [--terminal] [--zed] [--all] [--backup] [--apply]'; exit 2 ;;
+  esac
+done
+
+# Keep startup files writable locally so third-party installers cannot append to Git.
+render() {
+  local src="$root/${sources[$1]}"
+  case "$1" in
+    .zprofile|.zshrc) print -r -- "source ${(q)src}" ;;
+    *) cat "$src" ;;
+  esac
+}
+
+if [[ $HOME != /* || ${HOME:a} == / || ! -d $HOME ]]; then
+  print -u2 'Expected a home directory.'
+  exit 1
+fi
+HOME=${HOME:a}
+if (( !apply )); then print 'Preview only. Add --apply to install.'; fi
+typeset -a changes
+blocked=0
+for file in "${files[@]}"; do
+  dest="$HOME/$file"
+  [[ -f "$root/${sources[$file]}" ]] || { print -u2 "Missing source for $file"; exit 1; }
+  parent=${dest:h}
+  while [[ $parent != "$HOME" ]]; do
+    if [[ -L $parent || ( -e $parent && ! -d $parent ) ]]; then
+      print -u2 "Refusing redirected or invalid parent: $parent"
+      exit 1
+    fi
+    parent=${parent:h}
+  done
+  if [[ -L $dest || ( -e $dest && ! -f $dest ) ]]; then
+    print -u2 "Refusing symlink or special file: $dest"
+    exit 1
+  elif [[ ! -e $dest ]]; then
+    print "Create  $dest"
+  elif render "$file" | cmp -s - "$dest"; then
+    print "Current $dest"
+    continue
+  elif (( backup )); then
+    print "Back up and replace $dest"
+  else
+    print "Conflict $dest"
+    blocked=1
+  fi
+  changes+=("$file")
+done
+if (( blocked )); then
+  print -u2 'No files changed. Review conflicts and use --backup to preserve originals before replacing them.'
+  if (( apply )); then exit 1; fi
+fi
+if (( !apply || !${#changes} )); then exit 0; fi
+
+# Preserve the full relative paths, even for two files named config.
+saved=''
+for file in "${changes[@]}"; do
+  if [[ -f "$HOME/$file" ]]; then
+    if [[ -z $saved ]]; then
+      saved=$(mktemp -d "$HOME/.dotfiles-backup.XXXXXXXX")
+      print "Originals: $saved"
+    fi
+    mkdir -p "$saved/${file:h}"
+    cp -p "$HOME/$file" "$saved/$file"
+  fi
+done
+for file in "${changes[@]}"; do
+  dest="$HOME/$file"
+  mkdir -p "${dest:h}"
+  tmp=$(mktemp "${dest:h}/.dotfiles.XXXXXXXX")
+  render "$file" > "$tmp"
+  mv -f "$tmp" "$dest"
+done
+print 'Installed. Open a new terminal to use these settings.'

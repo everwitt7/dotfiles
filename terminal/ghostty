@@ -1,0 +1,6 @@
+keybind = ctrl+opt+cmd+c=text:\x03
+
+window-width = 187
+window-height = 47
+
+theme = 0x96f

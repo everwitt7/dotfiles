@@ -1,0 +1,77 @@
+// Zed keymap
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+    // cmd-shift-e: open the left dock on the file explorer, unless it's already
+    // showing, in which case close the left dock. The more specific binding
+    // below must come after this one so it takes precedence.
+    {
+        "context": "Workspace",
+        "bindings": {
+            "cmd-shift-e": "project_panel::ToggleFocus",
+        },
+    },
+    {
+        "context": "Workspace && left_dock == ProjectPanel",
+        "bindings": {
+            "cmd-shift-e": "workspace::ToggleLeftDock",
+        },
+    },
+    // cmd-shift-g: open the right dock on the git panel, unless it's already
+    // showing, in which case close the right dock. Mirrors cmd-shift-e above.
+    {
+        "context": "Workspace",
+        "bindings": {
+            "cmd-shift-g": "git_panel::ToggleFocus",
+        },
+    },
+    {
+        "context": "Workspace && right_dock == GitPanel",
+        "bindings": {
+            "cmd-shift-g": "workspace::ToggleRightDock",
+        },
+    },
+    {
+        "context": "Editor && vim_mode == insert",
+        "bindings": {
+            // "j k": "vim::NormalBefore"
+        },
+    },
+    {
+        "bindings": {
+            "alt-shift-f": "editor::Format",
+        },
+    },
+    {
+        "context": "Workspace",
+        "bindings": {
+            "cmd-shift-j": "agent::Toggle",
+        },
+    },
+    {
+        "context": "Workspace && right_dock == AgentPanel",
+        "bindings": {
+            "cmd-shift-j": "agent::Toggle",
+        },
+    },
+    {
+        "context": "Workspace",
+        "bindings": {
+            "cmd-shift-t": "multi_workspace::ToggleWorkspaceSidebar",
+        },
+    },
+    // Open remote projects in a new window instead of replacing the current one
+    {
+        "bindings": {
+            "ctrl-cmd-o": [
+                "projects::OpenRemote",
+                { "from_existing_connection": false, "create_new_window": true },
+            ],
+            "cmd-alt-o": ["projects::OpenRecent", { "create_new_window": true }],
+        },
+    },
+]
