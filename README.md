@@ -1,30 +1,27 @@
 # Mac dotfiles
 
-A small Zsh setup for macOS. The installer requires the system Zsh and standard Mac command-line tools. It works without Homebrew or any project directories.
-
 ## Set up a new Mac
 
-With Git installed, run this in Terminal as your regular user. The public HTTPS clone needs no GitHub login, SSH key or GitHub CLI.
+Run this in Terminal as your regular user. It downloads and executes the public [bootstrap script](bootstrap.zsh). No GitHub login, SSH key, Git or Homebrew installation is needed to start.
 
 ```sh
-git clone https://github.com/everwitt7/dotfiles.git ~/dotfiles && ~/dotfiles/bootstrap.zsh
+bootstrap=$(curl -fsSL https://raw.githubusercontent.com/everwitt7/dotfiles/main/bootstrap.zsh) && /bin/zsh -f -c "$bootstrap" -- --setup
 ```
 
-If Git is missing, download [bootstrap.zsh](https://github.com/everwitt7/dotfiles/blob/main/bootstrap.zsh) with **Download raw file**, review it and run `/bin/zsh -f ~/Downloads/bootstrap.zsh`. It offers to request Apple Command Line Tools. Finish the Apple installer and run the same command again. The script clones the repository if needed.
+If you prefer to review a local copy first, download [bootstrap.zsh](https://github.com/everwitt7/dotfiles/blob/main/bootstrap.zsh) and run `/bin/zsh -f ~/Downloads/bootstrap.zsh --setup`. From an existing, up-to-date checkout, use **`~/dotfiles/setup`**.
 
-Review the preview before approving the installation. The default installs Zsh. Add `--all` to include Git, terminal and Zed settings. Conflicting files are backed up and your local project list is preserved. Install applications separately with [Homebrew Bundle](#homebrew-packages).
+1. The script checks for Apple's Command Line Tools and uses the [official Homebrew installer](https://brew.sh/) if needed. Follow any macOS installation or administrator prompts. Skip Homebrew's suggestion to edit `.zprofile`.
+2. It clones the repo into `~/dotfiles` if missing, verifies it against public main over HTTPS and tests the installer in a temporary home.
+3. Review the file preview and [Brewfile](Brewfile). When you approve, setup installs missing packages with `brew bundle install --no-upgrade` and checks the result. The full list targets macOS 15 or newer on Apple silicon.
+4. It applies Zsh, Git, terminal and Zed settings, backs up conflicts, preserves the local project list and enables [weekly maintenance](#maintenance). Open a new terminal afterwards.
 
-For an existing clone, run `~/dotfiles/bootstrap.zsh` directly. It checks that the checkout is clean and matches the public main branch. It leaves existing Git remotes in place. Pushing changes still requires write access.
+If a package fails, fix the reported issue and rerun `~/dotfiles/setup`. If the repo hasn't been cloned yet, repeat the first command. The script leaves existing Git remotes in place and stops on a dirty or outdated checkout.
+
+For **configuration only**, run `~/dotfiles/bootstrap.zsh` for Zsh or add `--all` for Git, terminals and Zed. Both skip Homebrew and scheduling.
 
 ### Verify setup
 
-Open a new terminal and run the following. Append `--all` if you installed every group.
-
-```sh
-~/dotfiles/bootstrap.zsh --check
-```
-
-The check compares your revision with GitHub over HTTPS and checks the installed files, shortcuts, completion and Pure in both interactive Zsh modes. It requires a network connection. Verify any work logins, project tools, VPN access and note syncing separately.
+Run `~/dotfiles/setup --check` for the full setup. For configuration only, run `~/dotfiles/bootstrap.zsh --check` with the same `--all` selection. The checks require network access and report missing packages, inactive maintenance or file differences for the selected setup. They do not install anything. Verify logins, project tools, VPN access and note syncing separately.
 
 ## Manual or offline install
 
@@ -76,6 +73,10 @@ fi
 
 Zsh mirrors `path` into `PATH`. Earlier directories take priority and duplicates are removed. Source only trusted loaders. For shared changes across machines, edit the tracked paths and aliases instead of the local files.
 
+### Why there is no .zprofile
+
+Zsh reads `~/.zprofile` for login shells, including non-interactive ones. Use it for environment settings that must run specifically at login. Zsh reads `~/.zshrc` for every interactive shell. It loads [zsh/paths.zsh](zsh/paths.zsh), which runs `brew shellenv zsh` from the standard Apple silicon or Intel prefix. Setup leaves any existing profile untouched.
+
 Interactive login and non-login terminals load the same setup. Scripts and plain `zsh -lc` inherit their parent's environment. If a job starts with an empty environment and needs the project paths, load them explicitly, for example `zsh -lc 'source ~/dotfiles/zsh/paths.zsh && command -v example'`. SSH reuses the system agent.
 
 ### Prompt
@@ -91,9 +92,9 @@ Track settings you want on every Mac. Keep accounts, project paths, remote conne
 
 ### Homebrew packages
 
-The [Brewfile](Brewfile) enables every listed package, including Google Cloud CLI, VPN clients and personal apps. The sections are for readability. Neither the installer nor the bootstrap script runs Homebrew Bundle.
+The [Brewfile](Brewfile) enables every listed package, including Google Cloud CLI, VPN clients and personal apps. The sections are for readability. Full setup runs Homebrew Bundle automatically.
 
-With Homebrew installed, preview the list first. Run the last command to install the full selection.
+To manage packages separately, preview the list and run the last command to install the missing entries.
 
 ```sh
 cd ~/dotfiles
@@ -106,14 +107,32 @@ For a smaller setup, install individual packages such as `brew install --cask ze
 - **ChatGPT** includes Codex desktop. The separate **Codex** cask puts the `codex` command on your shell's PATH.
 - **Hex** uses the third-party `anomalyco/tap` and requires Apple silicon and macOS 15 or later.
 
-The font package includes JetBrains Mono and JetBrains Mono NL. The WezTerm preset requests Zed Mono. If that font is unavailable, select JetBrains Mono in your local WezTerm settings.
+The font package includes JetBrains Mono and JetBrains Mono NL for Obsidian. WezTerm uses its default font family at 14 pt.
 
 Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings there take precedence over the shared defaults. Check the author from inside each checkout with `git var GIT_AUTHOR_IDENT` before committing. Store credentials in the approved credential manager, outside these files.
 
 ## Update
 
-The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin https://github.com/everwitt7/dotfiles.git`.
+Run **`dotsup`** in a new terminal, or use `~/dotfiles/setup --update`. This pulls public main with a fast-forward only, then previews the plan. It requires a clean checkout on main. To review incoming code first, use `git fetch origin` and `git diff HEAD..origin/main` in the checkout. Zsh loads tracked scripts directly the next time it starts.
 
-Git, terminal and Zed files are local copies so tool-written changes stay local. Run the same installer preview to compare those copies after updates. Merge changes you want to keep before replacing them. If this checkout moves, reinstall the loader from the new path.
+- Homebrew installs **any missing entries** from the current Brewfile. It skips routine upgrades of installed packages. Dependencies may still change if required. Removing an entry from the Brewfile leaves the installed app in place.
+- Matching files stay untouched. New Git, terminal and Zed defaults replace copies that match the previous revision. Edited copies show up as **Keep local** for manual merging. A full `~/dotfiles/setup` offers to back up and replace those edits.
+- A previously disabled maintenance schedule stays disabled during updates. A full setup enables it again.
 
-Run `./test.zsh` to check startup and installation in a temporary home directory.
+A bundle is a snapshot. To switch a bundle clone to GitHub, run `git remote set-url origin https://github.com/everwitt7/dotfiles.git`. Run `./test.zsh` for offline tests in temporary homes with simulated package installs and scheduling.
+
+## Maintenance
+
+The [LaunchAgent](maintenance/local.dotfiles.brewup.plist) runs [brewup](maintenance/brewup) as the logged-in user on Sundays at 10:00 local time. It has no startup trigger. The latest scheduled run writes to `~/Library/Logs/brewup.log`. If an app needs administrator approval or must be closed, run `brewup` interactively.
+
+| Command | Effect |
+| --- | --- |
+| `brewup` | Refresh Homebrew, upgrade eligible formulae and casks, then clean up |
+| `brewup --dry-run` | Preview upgrades and cleanup using current package metadata |
+| `brewclean` or `brewclean --dry-run` | Run or preview cleanup only |
+| `brewup --status` | Show the log path and launchd job details |
+| `brewup --disable` or `brewup --enable` | Turn the weekly job off or on |
+
+Cleanup uses `brew autoremove` for unneeded dependencies and `brew cleanup` for old versions and stale downloads. An app's absence from the Brewfile never triggers its removal. The scheduled job asks Homebrew to leave running apps open. Self-updating apps generally manage their own versions.
+
+For maintenance alone, review `./install --maintenance` in the checkout. It includes the base Zsh setup, the executable in `~/bin` and the LaunchAgent in `~/Library/LaunchAgents`. Apply with `./install --maintenance --backup --apply`, then run `~/bin/brewup --enable` to load the job immediately.

@@ -18,7 +18,7 @@ cask "raycast"
 
 # Notes
 cask "obsidian"
-cask "font-jetbrains-mono"  # Includes JetBrains Mono NL.
+cask "font-jetbrains-mono"  # Obsidian. Includes JetBrains Mono NL.
 
 # Communication
 cask "slack"

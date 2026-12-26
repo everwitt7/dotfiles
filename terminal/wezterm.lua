@@ -49,8 +49,7 @@ wezterm.on("toggle-color-scheme", function(window, pane)
 end)
 
 local config = {
-  -- font
-  font = wezterm.font('Zed Mono'),
+  -- Use WezTerm's default font family.
   font_size = 14.0,
   adjust_window_size_when_changing_font_size = false,
 

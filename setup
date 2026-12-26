@@ -1,0 +1,16 @@
+#!/bin/zsh -f
+emulate -LR zsh
+setopt errexit nounset pipefail
+repo=${0:A:h}
+if [[ $# == 1 && $1 == --update ]]; then
+  cd "$repo"
+  pending=$(git status --porcelain)
+  [[ $repo -ef "$HOME/dotfiles" && $(git branch --show-current) == main && -z $pending ]] ||
+    { print -u2 'Update requires a clean main branch in ~/dotfiles.'; exit 1; }
+  previous=$(git rev-parse HEAD)
+  git -c credential.helper= pull --ff-only https://github.com/everwitt7/dotfiles.git main
+  # Run the just-downloaded bootstrap. Use the previous revision to distinguish
+  # local preferences from unmodified copies installed by the last setup.
+  exec "$repo/bootstrap.zsh" --setup "--from=$previous"
+fi
+exec "$repo/bootstrap.zsh" --setup "$@"

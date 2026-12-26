@@ -4,7 +4,7 @@ emulate -LR zsh
 setopt errexit nounset pipefail
 umask 077
 root=${0:A:h}
-apply=0 backup=0
+apply=0 backup=0 maintenance=0 previous=''
 typeset -a files=(.zshrc .config/zsh/projects.zsh)
 typeset -aU files
 typeset -A sources=(
@@ -21,14 +21,22 @@ typeset -A sources=(
 for arg in "$@"; do
   case "$arg" in
     --apply) apply=1 ;;
+    --from=*) previous=${arg#--from=} ;;
     --backup) backup=1 ;;
+    --maintenance) maintenance=1 ;;
     --git) files+=(.config/git/{config,ignore}) ;;
     --terminal) files+=(.tmux.conf .config/wezterm/wezterm.lua .config/ghostty/config) ;;
     --zed) files+=(.config/zed/{keymap,settings}.json) ;;
     --all) files+=("${(@ok)sources}") ;;
-    *) print -u2 'Usage: ./install [--git] [--terminal] [--zed] [--all] [--backup] [--apply]'; exit 2 ;;
+    *) print -u2 'Usage: ./install [--git] [--terminal] [--zed] [--all] [--maintenance] [--backup] [--apply]'; exit 2 ;;
   esac
 done
+
+if (( maintenance )); then
+  sources[bin/brewup]=maintenance/brewup
+  sources[Library/LaunchAgents/local.dotfiles.brewup.plist]=maintenance/local.dotfiles.brewup.plist
+  files+=(bin/brewup Library/LaunchAgents/local.dotfiles.brewup.plist)
+fi
 
 # Keep startup files writable locally so third-party installers cannot append to Git.
 render() {
@@ -67,8 +75,12 @@ for file in "${files[@]}"; do
     # Only seed the project list once. Its contents belong to this machine.
     print "Current $dest (local)"
     continue
-  elif render "$file" | cmp -s - "$dest"; then
+  elif [[ $file != bin/brewup || -x $dest ]] && render "$file" | cmp -s - "$dest"; then
     print "Current $dest"
+    continue
+  elif [[ -n $previous && ${sources[$file]} == (git|terminal|zed)/* ]] &&
+       ! git -C "$root" show "$previous:${sources[$file]}" 2>/dev/null | cmp -s - "$dest"; then
+    print "Keep local $dest (edited on this Mac)"
     continue
   elif (( backup )); then
     print "Back up and replace $dest"
@@ -101,6 +113,7 @@ for file in "${changes[@]}"; do
   mkdir -p "${dest:h}"
   tmp=$(mktemp "${dest:h}/.dotfiles.XXXXXXXX")
   render "$file" > "$tmp"
+  if [[ $file == bin/brewup ]]; then chmod 700 "$tmp"; fi
   mv -f "$tmp" "$dest"
 done
 print 'Installed. Open a new terminal to use these settings.'

@@ -1,0 +1,59 @@
+#!/bin/zsh -f
+emulate -LR zsh
+setopt errexit nounset pipefail
+
+label=local.dotfiles.brewup
+domain="gui/$UID"
+agent="$domain/$label"
+log="$HOME/Library/Logs/brewup.log"
+usage() {
+  print -u2 'Usage: brewup [--dry-run | --clean [--dry-run] | --enable | --disable | --status]'
+  exit 2
+}
+
+clean=0
+typeset -a preview=()
+case ${1:-} in
+  --enable|--disable|--status|--scheduled) (( $# == 1 )) || usage ;;
+  --clean) clean=1; shift; [[ $# == 0 || $1 == --dry-run ]] || usage ;;
+esac
+case ${1:-} in
+  --enable)
+    /bin/launchctl enable "$agent"
+    if ! /bin/launchctl print "$agent" >/dev/null 2>&1; then
+      /bin/launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"
+    fi
+    print 'Weekly Homebrew maintenance enabled for Sunday at 10:00 local time.'
+    exit 0 ;;
+  --disable)
+    /bin/launchctl disable "$agent"
+    if /bin/launchctl print "$agent" >/dev/null 2>&1; then
+      /bin/launchctl bootout "$agent"
+    fi
+    print 'Weekly Homebrew maintenance disabled.'
+    exit 0 ;;
+  --status)
+    print -r -- "Latest scheduled run: $log"
+    /bin/launchctl print "$agent"
+    exit 0 ;;
+  --scheduled)
+    mkdir -p "$HOME/Library/Logs"
+    exec >| "$log" 2>&1
+    print "Started $(date)"
+    trap 'result=$?; print "Finished $(date) with exit code $result"' EXIT
+    export HOMEBREW_NO_ASK=1 HOMEBREW_NO_UPGRADE_QUIT_CASKS=1 GIT_TERMINAL_PROMPT=0 ;;
+  --dry-run) (( $# == 1 )) || usage; preview=(--dry-run) ;;
+  '') (( $# == 0 )) || usage ;;
+  *) usage ;;
+esac
+
+# LaunchAgents start with a minimal PATH and no interactive shell settings.
+path=(/opt/homebrew/bin /usr/local/bin /usr/bin /bin /usr/sbin /sbin)
+(( $+commands[brew] )) || { print -u2 'Homebrew is missing.'; exit 1; }
+export HOMEBREW_NO_AUTO_UPDATE=1
+if (( !clean )); then
+  if (( !${#preview} )); then brew update; fi
+  brew upgrade "${preview[@]}"
+fi
+brew autoremove "${preview[@]}"
+brew cleanup "${preview[@]}"

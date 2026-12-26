@@ -5,6 +5,8 @@ alias home='cd ~' docs='cd ~/Documents' down='cd ~/Downloads'
 alias bin='cd ~/bin' conf='cd ~/.config' dots='cd "$_mac_dotfiles"'
 alias md=mkdir rmd=rmdir
 alias src='exec zsh -l'
+alias brewclean='brewup --clean'
+alias dotsup='"$_mac_dotfiles/setup" --update'
 
 if (( $+commands[nvim] )); then alias vim=nvim v=nvim; fi
 if (( $+commands[zed] )); then alias code=zed cursor=zed; fi
