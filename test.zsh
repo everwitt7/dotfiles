@@ -9,7 +9,7 @@ repo="$tmp/a clone with spaces"
 mkdir "$HOME" "$repo"
 cp -R "$root"/{install,zsh,git,terminal,zed,vendor} "$repo/"
 cd "$repo"
-for script in install zsh/zshrc zsh/*.zsh vendor/pure/{async,prompt_pure_setup}; do /bin/zsh -n "$script"; done
+for script in "$root/bootstrap.zsh" install zsh/zshrc zsh/*.zsh vendor/pure/{async,prompt_pure_setup}; do /bin/zsh -n "$script"; done
 ./install --all >/dev/null
 [[ -z $(ls -A "$HOME") ]]
 ./install --all --apply >/dev/null
@@ -59,4 +59,25 @@ backups=("$HOME"/.dotfiles-backup.*)
 ln -sf "$HOME/.zshrc.local" "$HOME/.zshrc"
 if ./install --backup --apply >/dev/null 2>&1; then exit 1; fi
 [[ -L "$HOME/.zshrc" ]]
-print 'Passed startup, optional configs, dry run, repeat install, conflicts, backups and symlink checks.'
+# Check first-run login gates offline. Only the stub sees these test values.
+mkdir -p "$tmp/tools" "$HOME/dotfiles/.git"
+cat > "$tmp/tools/gh" <<'STUB'
+#!/bin/sh
+test "$1 $2" = "auth status" || exit 1
+printf '%s\n' "$TEST_ACCOUNT"
+STUB
+chmod +x "$tmp/tools/gh"
+check_denied() {
+  local result
+  if result=$(env -i HOME="$HOME" PATH="$tmp/tools:/usr/bin:/bin" TEST_ACCOUNT="$1" \
+      "$root/bootstrap.zsh" --check 2>&1); then
+    print -u2 'An invalid login passed verification.'
+    exit 1
+  fi
+  [[ $result == *"$2"* ]] || { print -u2 -r -- "$result"; exit 1; }
+}
+check_denied '' 'Sign in to GitHub first'
+check_denied 'different-user success keyring' 'Expected everwitt7'
+check_denied 'everwitt7 error keyring' 'GitHub login failed'
+check_denied 'everwitt7 success file' 'did not report Keychain'
+print 'Passed GitHub login checks, startup, optional configs, dry run, repeat install, conflicts, backups and symlink checks.'
