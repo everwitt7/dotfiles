@@ -2,46 +2,33 @@
 
 A small Zsh setup for macOS. The installer requires the system Zsh and standard Mac command-line tools. It works without Homebrew or any project directories.
 
-## First login on a new Mac
+## Set up a new Mac
 
-Use this route if the Mac can access the private repo as `everwitt7`. For managed devices, check that this account, Homebrew and GitHub CLI are allowed. Have your second factor available independently of the old Mac. No personal Apple Account or copied SSH key is needed for this route.
-
-1. Sign in to GitHub in a browser. Review [bootstrap.zsh](https://github.com/everwitt7/dotfiles/blob/main/bootstrap.zsh) and choose **Download raw file**. Save it in Downloads with the name `bootstrap.zsh`.
-2. Open Terminal and run the following command as your regular user.
+With Git installed, run this in Terminal as your regular user. The public HTTPS clone needs no GitHub login, SSH key or GitHub CLI.
 
 ```sh
-/bin/zsh -f ~/Downloads/bootstrap.zsh
+git clone https://github.com/everwitt7/dotfiles.git ~/dotfiles && ~/dotfiles/bootstrap.zsh
 ```
 
-3. Approve any required setup steps. If Apple Command Line Tools are missing, finish the Apple installer and run the same command again. If GitHub CLI is missing, the script offers to install [Homebrew](https://brew.sh/) and then `gh`.
-4. Complete [GitHub CLI browser sign-in](https://cli.github.com/manual/gh_auth_login) and MFA. Verify the browser account before authorizing. The script checks for an active Keychain-backed login before cloning over HTTPS. If GitHub CLI fell back to a file, stop and resolve the Keychain issue before retrying. The GitHub CLI account is separate from Git author settings and any project-specific API tokens.
-5. Review the preview, then approve the installation. By default it sets up Zsh. Append `--all` to include Git, terminal and Zed settings. Apps and additional packages are separate. The installer backs up conflicting files and preserves your project list.
+If Git is missing, download [bootstrap.zsh](https://github.com/everwitt7/dotfiles/blob/main/bootstrap.zsh) with **Download raw file**, review it and run `/bin/zsh -f ~/Downloads/bootstrap.zsh`. It offers to request Apple Command Line Tools. Finish the Apple installer and run the same command again. The script clones the repository if needed.
 
-An interrupted run can be repeated. Existing checkouts must be clean and match GitHub main. The script does not pull changes, switch accounts or erase a disk. A fresh HTTPS clone uses GitHub CLI as its credential helper. The browser login authorizes GitHub CLI for your account, which can include access beyond this repository.
+Review the preview before approving the installation. The default installs Zsh. Add `--all` to include Git, terminal and Zed settings. Conflicting files are backed up and your local project list is preserved. Applications and optional packages are separate.
 
-### Rehearse a rebuild
+For an existing clone, run `~/dotfiles/bootstrap.zsh` directly. It checks that the checkout is clean and matches the public main branch. It leaves existing Git remotes in place. Pushing changes still requires write access.
 
-Restart, keep the old computer offline and run the following in a new terminal. Append `--all` if you installed every settings group.
+### Verify setup
+
+Open a new terminal and run the following. Append `--all` if you installed every group.
 
 ```sh
 ~/dotfiles/bootstrap.zsh --check
 ```
 
-The check verifies the saved GitHub login, remote read access, checkout revision, selected settings and both interactive Zsh startup modes. It does not install packages or replace files. A changed settings file warrants review, especially after using an editor that writes preferences.
+The check compares your revision with GitHub over HTTPS and checks the installed files, shortcuts, completion and Pure in both interactive Zsh modes. It requires a network connection. Verify any work logins, project tools, VPN access and note syncing separately.
 
-A temporary home tests the installer. A fresh macOS user also exercises account setup, but still shares installed apps and developer tools. For a full rehearsal, use a clean macOS VM or spare Mac. Keep a verified backup, recovery methods and any required enrollment access independent of the target. Verify each required work login, a project command, VPN access and a two-way note edit before retiring any device.
+## Manual or offline install
 
-## Manual setup or offline install
-
-Use an authorized GitHub account. Choose one of the following ways to clone into a permanent local folder.
-
-```sh
-git clone git@github.com:everwitt7/dotfiles.git ~/dotfiles
-# Or over HTTPS with a configured credential helper
-git clone https://github.com/everwitt7/dotfiles.git ~/dotfiles
-# Or from a transferred bundle
-git clone ~/Downloads/dotfiles.bundle ~/dotfiles
-```
+From an existing clone, skip straight to the preview. For offline setup, first clone a transferred bundle with `git clone ~/Downloads/dotfiles.bundle ~/dotfiles`.
 
 Preview first. Start with Zsh alone or include any combination of optional groups.
 
@@ -103,7 +90,7 @@ Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings 
 
 ## Update
 
-The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin git@github.com:everwitt7/dotfiles.git`.
+The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin https://github.com/everwitt7/dotfiles.git`.
 
 Git, terminal and Zed files are local copies so tool-written changes stay local. Run the same installer preview to compare those copies after updates. Merge changes you want to keep before replacing them. If this checkout moves, reinstall the loader from the new path.
 

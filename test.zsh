@@ -59,25 +59,29 @@ backups=("$HOME"/.dotfiles-backup.*)
 ln -sf "$HOME/.zshrc.local" "$HOME/.zshrc"
 if ./install --backup --apply >/dev/null 2>&1; then exit 1; fi
 [[ -L "$HOME/.zshrc" ]]
-# Check first-run login gates offline. Only the stub sees these test values.
-mkdir -p "$tmp/tools" "$HOME/dotfiles/.git"
-cat > "$tmp/tools/gh" <<'STUB'
-#!/bin/sh
-test "$1 $2" = "auth status" || exit 1
-printf '%s\n' "$TEST_ACCOUNT"
-STUB
-chmod +x "$tmp/tools/gh"
-check_denied() {
-  local result
-  if result=$(env -i HOME="$HOME" PATH="$tmp/tools:/usr/bin:/bin" TEST_ACCOUNT="$1" \
-      "$root/bootstrap.zsh" --check 2>&1); then
-    print -u2 'An invalid login passed verification.'
-    exit 1
-  fi
-  [[ $result == *"$2"* ]] || { print -u2 -r -- "$result"; exit 1; }
+
+# Test --check offline. Redirect only the public HTTPS URL to a local Git fixture.
+export HOME="$tmp/fresh home"
+clone="$HOME/dotfiles"
+mkdir -p "$HOME"
+cp -R "$repo" "$clone"
+git -C "$clone" init -q -b main
+git -C "$clone" add .
+git -C "$clone" -c user.name=Test -c user.email=test@example.invalid commit -qm fixture
+url=https://github.com/everwitt7/dotfiles.git
+git -C "$clone" remote add origin "$url"
+git -C "$clone" config "url.file://$clone.insteadOf" "$url"
+"$clone/install" --apply >/dev/null
+check_bootstrap() {
+  env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin TERM=xterm-256color \
+    GIT_ALLOW_PROTOCOL=file "$root/bootstrap.zsh" --check </dev/null
 }
-check_denied '' 'Sign in to GitHub first'
-check_denied 'different-user success keyring' 'Expected everwitt7'
-check_denied 'everwitt7 error keyring' 'GitHub login failed'
-check_denied 'everwitt7 success file' 'did not report Keychain'
-print 'Passed GitHub login checks, startup, optional configs, dry run, repeat install, conflicts, backups and symlink checks.'
+check_bootstrap >/dev/null
+git -C "$clone" remote set-url origin git@github.com:everwitt7/dotfiles.git
+check_bootstrap >/dev/null
+git -C "$clone" remote set-url origin https://example.invalid/another.git
+if check_bootstrap >/dev/null 2>&1; then
+  print -u2 'Accepted an unexpected origin.'
+  exit 1
+fi
+print 'Passed anonymous setup checks, startup, optional configs, dry run, repeat install, conflicts, backups and symlink checks.'

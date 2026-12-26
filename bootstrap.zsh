@@ -1,5 +1,5 @@
 #!/bin/zsh -f
-# Download this one file from the private repo in a browser before Git is set up.
+# Run from a clone or download this file on a new Mac.
 emulate -LR zsh
 setopt errexit nounset pipefail
 
@@ -23,8 +23,6 @@ done
 
 [[ $OSTYPE == darwin* && $EUID != 0 && $HOME == /* && $HOME != / ]] ||
   die 'Run as your regular macOS account, without sudo.'
-[[ -z ${GH_TOKEN:-} && -z ${GITHUB_TOKEN:-} ]] ||
-  die 'Unset GH_TOKEN and GITHUB_TOKEN in this terminal to test the saved login.'
 repo="$HOME/dotfiles"
 url=https://github.com/everwitt7/dotfiles.git
 if [[ -e $repo || -L $repo ]]; then
@@ -41,59 +39,24 @@ if ! /usr/bin/xcode-select -p >/dev/null 2>&1 || ! /usr/bin/xcrun --find git >/d
   exit 1
 fi
 
-# A fresh Terminal may not yet have Homebrew on PATH.
-typeset -U path
-path=("${path[@]}" /opt/homebrew/bin /usr/local/bin)
-if ! command -v gh >/dev/null; then
-  (( !check )) || die 'Missing GitHub CLI.'
-  if ! command -v brew >/dev/null; then
-    confirm 'Download and run the official Homebrew installer from brew.sh?'
-    installer=$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
-    /bin/bash -c "$installer"
-    rehash
-  fi
-  confirm 'Install GitHub CLI with Homebrew?'
-  brew install gh
-  rehash
-fi
-
 umask 077
-# Never print the token. A successful JSON command alone does not prove login.
-github_account() {
-  gh auth status --active --hostname github.com --json hosts \
-    --jq '.hosts["github.com"][] | select(.active) | [.login, .state, .tokenSource] | join(" ")'
-}
-account=$(github_account) || die 'Cannot check GitHub CLI. Use a current gh version.'
-if [[ -z $account ]]; then
-  (( !check )) || die 'Sign in to GitHub first.'
-  confirm 'Sign in to github.com in your browser with HTTPS Git access?'
-  gh auth login --hostname github.com --git-protocol https --web
-  account=$(github_account)
-fi
-[[ $account == 'everwitt7 '* ]] || die 'Expected everwitt7. Check the active GitHub account before continuing.'
-[[ $account == 'everwitt7 success '* ]] || die 'GitHub login failed. Check the network and gh auth status.'
-[[ $account == 'everwitt7 success keyring' ]] ||
-  die 'GitHub CLI did not report Keychain storage. Check gh auth status and fix storage before proceeding.'
-print 'GitHub login verified for everwitt7 using Keychain.'
-
 export GIT_TERMINAL_PROMPT=0
 if [[ ! -d $repo ]]; then
-  # Store the helper in this clone. Leave other Git remotes alone.
-  git clone -c 'credential.https://github.com.helper=' \
-    -c 'credential.https://github.com.helper=!gh auth git-credential' "$url" "$repo"
+  git -c credential.helper= clone "$url" "$repo"
 fi
-origin=$(git -C "$repo" remote get-url origin)
+
+# Existing SSH clones can keep their push setup. Always verify over public HTTPS.
+origin=$(git -C "$repo" config --get remote.origin.url) || die 'Missing origin in ~/dotfiles.'
 case $origin in
-  "$url") ;;
-  git@github.com:everwitt7/dotfiles.git) export GIT_SSH_COMMAND='ssh -o BatchMode=yes' ;;
+  "$url"|git@github.com:everwitt7/dotfiles.git) ;;
   *) die 'Unexpected origin in ~/dotfiles. Left untouched.' ;;
 esac
 pending=$(git -C "$repo" status --porcelain)
 [[ -z $pending ]] || die 'Review pending changes in ~/dotfiles first.'
-remote=$(git -C "$repo" ls-remote --exit-code origin refs/heads/main)
+remote=$(git -C "$repo" -c credential.helper= ls-remote --exit-code "$url" refs/heads/main)
 head=$(git -C "$repo" rev-parse HEAD)
 [[ ${remote%%[[:space:]]*} == "$head" ]] || die 'Checkout differs from GitHub main. Review and update it before continuing.'
-print "GitHub read access and checkout verified at ${head[1,10]}."
+print "Public main and local checkout match at ${head[1,10]}."
 
 if (( !check )); then
   "$repo/test.zsh"
