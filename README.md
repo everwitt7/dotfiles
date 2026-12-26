@@ -4,21 +4,26 @@ A small Zsh setup for macOS. The installer requires the system Zsh and standard 
 
 ## Install on a new Mac
 
-With Git available, clone a trusted copy into a permanent local folder. Use one of these commands.
+Use an authorized GitHub account. Choose one of the following ways to clone into a permanent local folder.
 
 ```sh
-git clone <private-repository-url> ~/mac-dotfiles
-# Or, from a transferred bundle
-git clone ~/Downloads/mac-dotfiles.bundle ~/mac-dotfiles
+git clone git@github.com:everwitt7/dotfiles.git ~/dotfiles
+# Or over HTTPS with a configured credential helper
+git clone https://github.com/everwitt7/dotfiles.git ~/dotfiles
+# Or from a transferred bundle
+git clone ~/Downloads/dotfiles.bundle ~/dotfiles
 ```
 
 Preview first. Start with Zsh alone or include any combination of optional groups.
 
 ```sh
-cd ~/mac-dotfiles
+cd ~/dotfiles
+./test.zsh
 ./install
 ./install --apply
 ```
+
+Open a fresh terminal after installation. Run `dots` to check the checkout path and `alias l ll la` to check the shortcuts. The Git branch should appear in the prompt.
 
 | Option | Adds |
 | --- | --- |
@@ -55,7 +60,7 @@ fi
 
 Zsh mirrors `path` into `PATH`. Earlier directories take priority and duplicates are removed. Source only trusted loaders. For shared changes across machines, edit the tracked paths and aliases instead of the local files.
 
-Interactive login and non-login terminals load the same setup. Scripts and plain `zsh -lc` inherit their parent's environment. If a job starts with an empty environment and needs the project paths, load them explicitly, for example `zsh -lc 'source ~/mac-dotfiles/zsh/paths.zsh && command -v example'`. SSH reuses the system agent.
+Interactive login and non-login terminals load the same setup. Scripts and plain `zsh -lc` inherit their parent's environment. If a job starts with an empty environment and needs the project paths, load them explicitly, for example `zsh -lc 'source ~/dotfiles/zsh/paths.zsh && command -v example'`. SSH reuses the system agent.
 
 ### Prompt
 
@@ -63,13 +68,13 @@ Two runtime files from [Pure v1.22.0](https://github.com/sindresorhus/pure/tree/
 
 ### Other tools
 
-To install optional command-line tools with Homebrew, review [Brewfile](Brewfile) and run `brew bundle --file="$HOME/mac-dotfiles/Brewfile"`. GUI apps and fonts are separate. The WezTerm preset uses Zed Mono. The installer never installs packages.
+To install optional command-line tools with Homebrew, review [Brewfile](Brewfile) and run `brew bundle --file="$HOME/dotfiles/Brewfile"`. GUI apps and fonts are separate. The WezTerm preset uses Zed Mono. The installer never installs packages.
 
 Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings there take precedence over the shared defaults. Check the author from inside each checkout with `git var GIT_AUTHOR_IDENT` before committing. Store credentials in the approved credential manager, outside these files.
 
 ## Update
 
-The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin <private-repository-url>`.
+The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin git@github.com:everwitt7/dotfiles.git`.
 
 Git, terminal and Zed files are local copies so tool-written changes stay local. Run the same installer preview to compare those copies after updates. Merge changes you want to keep before replacing them. If this checkout moves, reinstall the loader from the new path.
 
