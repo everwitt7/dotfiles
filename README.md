@@ -31,31 +31,46 @@ For example, run `./install --git --terminal` to preview, then repeat with `--ap
 
 For rollback, copy the original files from the printed backup path back to the same relative paths under your home directory. For example, use `cp -p "$backup/.zshrc" ~/.zshrc` after setting `backup` to that path. Files reported as **Create** had no original. Move them aside if rolling back. Keep backups private.
 
-## What loads
+## Where to edit
 
-- `~/.zprofile` loads [profile.zsh](zsh/profile.zsh) for login shells. It sets Homebrew and local paths once per shell.
-- `~/.zshrc` loads [interactive.zsh](zsh/interactive.zsh) for interactive shells, including non-login terminals. It initializes completion, the Pure prompt when available, and [shortcuts](zsh/aliases.zsh).
-- `dots` opens this clone. `src` replaces the current shell with a fresh login shell. Opening a new terminal also works.
-- SSH uses the agent provided by the system. Set up keys and project access separately.
+The only Zsh startup file installed is `~/.zshrc`. It points to [zsh/zshrc](zsh/zshrc) in this clone. Edit the following files directly, then open a new terminal. Use `dots` to enter this checkout or `src` to replace the current shell with a fresh login shell.
 
-To install optional command-line tools with Homebrew, review [Brewfile](Brewfile) and run `brew bundle --file="$HOME/mac-dotfiles/Brewfile"`. GUI apps and fonts are separate. The WezTerm preset uses Zed Mono. The installer never installs packages.
+| Change | File |
+| --- | --- |
+| Shared shortcuts such as `l`, `ll`, `la` and `gst` | [zsh/aliases.zsh](zsh/aliases.zsh) |
+| Homebrew, shared executable directories and PATH order | [zsh/paths.zsh](zsh/paths.zsh) |
+| Project directories and trusted workspace loaders on this Mac | `~/.config/zsh/projects.zsh` |
+| Prompt colors and Git display | [zsh/prompt.zsh](zsh/prompt.zsh) |
+| Completion and load order | [zsh/zshrc](zsh/zshrc) |
+| Machine-specific shortcuts or language managers | `~/.zshrc.local` |
 
-## Machine-specific settings
-
-Use `~/.zprofile.local` for trusted project loaders and local paths. This runs once in either startup mode. For example, adapt this line for each workspace present on this Mac.
+The installer creates your project list once from [the example](zsh/projects.example.zsh). Subsequent installs preserve your edits, even with `--backup`. Add projects there as needed. For example, to add a CLI directory and a separate workspace with its own shell functions, use the following.
 
 ```zsh
-if [[ -r ~/example/dev/shell/example.zsh ]]; then source ~/example/dev/shell/example.zsh; fi
+path=("$HOME/tools/bin" "${path[@]}")
+if [[ -r ~/example/dev/shell/example.zsh ]]; then
+  source ~/example/dev/shell/example.zsh
+fi
 ```
 
-Use `~/.zshrc.local` for machine-specific aliases and interactive hooks such as Conda, opam or an existing Git plugin. Only enable what you need. If a tool appends to a startup file, move that block into the corresponding local file before reinstalling.
+Zsh mirrors `path` into `PATH`. Earlier directories take priority and duplicates are removed. Source only trusted loaders. For shared changes across machines, edit the tracked paths and aliases instead of the local files.
+
+Interactive login and non-login terminals load the same setup. Scripts and plain `zsh -lc` inherit their parent's environment. If a job starts with an empty environment and needs the project paths, load them explicitly, for example `zsh -lc 'source ~/mac-dotfiles/zsh/paths.zsh && command -v example'`. SSH reuses the system agent.
+
+### Prompt
+
+Two runtime files from [Pure v1.22.0](https://github.com/sindresorhus/pure/tree/v1.22.0) are included under [vendor/pure](vendor/pure). They are the upstream `pure.zsh` and `async.zsh`, named `prompt_pure_setup` and `async` for Zsh autoloading. See the [Pure license](vendor/pure/LICENSE) and [zsh-async license](vendor/pure/LICENSE-async). No second checkout, plugin manager or prompt installation is needed. To upgrade, review and replace the pair together, check the licenses and run the tests.
+
+### Other tools
+
+To install optional command-line tools with Homebrew, review [Brewfile](Brewfile) and run `brew bundle --file="$HOME/mac-dotfiles/Brewfile"`. GUI apps and fonts are separate. The WezTerm preset uses Zed Mono. The installer never installs packages.
 
 Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings there take precedence over the shared defaults. Check the author from inside each checkout with `git var GIT_AUTHOR_IDENT` before committing. Store credentials in the approved credential manager, outside these files.
 
 ## Update
 
-The two Zsh startup files are small loaders pointing into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin <private-repository-url>`.
+The Zsh loader points into this checkout. Review incoming changes before updating because they run in your next shell. For a hosted clone, use `git fetch origin`, review `git diff HEAD..origin/main`, then run `git merge --ff-only origin/main`. A bundle is a snapshot. To switch a bundle clone to a hosted repository, run `git remote set-url origin <private-repository-url>`.
 
-Git, terminal and Zed files are local copies so tool-written changes stay local. Run the same installer preview to compare those copies after updates. Merge changes you want to keep before replacing them. If this checkout moves, reinstall the loaders from the new path.
+Git, terminal and Zed files are local copies so tool-written changes stay local. Run the same installer preview to compare those copies after updates. Merge changes you want to keep before replacing them. If this checkout moves, reinstall the loader from the new path.
 
 Run `./test.zsh` to check startup and installation in a temporary home directory.

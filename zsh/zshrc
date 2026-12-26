@@ -1,0 +1,12 @@
+# Resolve the checkout even when the path contains spaces.
+typeset -g _mac_dotfiles=${${(%):-%x}:A:h:h}
+source "$_mac_dotfiles/zsh/paths.zsh"
+
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|?=**'
+zstyle ':completion:*:cd:*' tag-order local-directories path-directories
+
+source "$_mac_dotfiles/zsh/prompt.zsh"
+source "$_mac_dotfiles/zsh/aliases.zsh"
+if [[ -r ~/.zshrc.local ]]; then source ~/.zshrc.local; fi

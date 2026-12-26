@@ -1,8 +1,7 @@
-# Login shells and interactive non-login shells both need these paths.
-# This flag is deliberately shell-local so a child shell gets its own setup.
-if (( ${+_mac_profile_loaded} )); then return 0; fi
-typeset -g _mac_profile_loaded=1
+# Zsh keeps the first occurrence of each directory, including project paths.
 typeset -gU path fpath
+# Older shells may pass on a literal tilde in this entry.
+path=("${(@)path:#\~/.local/bin}")
 
 # Homebrew can be installed in either prefix on a Mac.
 if [[ -x /opt/homebrew/bin/brew ]]; then
@@ -24,5 +23,5 @@ done
 unset _dir
 export PATH
 
-# Only source project loaders explicitly selected on this machine.
-if [[ -r ~/.zprofile.local ]]; then source ~/.zprofile.local; fi
+# Shared project directories can go here. Keep machine-specific ones in this file.
+if [[ -r ~/.config/zsh/projects.zsh ]]; then source ~/.config/zsh/projects.zsh; fi

@@ -5,11 +5,11 @@ setopt errexit nounset pipefail
 umask 077
 root=${0:A:h}
 apply=0 backup=0
-typeset -a files=(.zprofile .zshrc)
+typeset -a files=(.zshrc .config/zsh/projects.zsh)
 typeset -aU files
 typeset -A sources=(
-  .zprofile                 zsh/profile.zsh
-  .zshrc                    zsh/interactive.zsh
+  .zshrc                    zsh/zshrc
+  .config/zsh/projects.zsh  zsh/projects.example.zsh
   .config/git/config        git/config
   .config/git/ignore        git/ignore
   .tmux.conf                terminal/tmux.conf
@@ -34,7 +34,7 @@ done
 render() {
   local src="$root/${sources[$1]}"
   case "$1" in
-    .zprofile|.zshrc) print -r -- "source ${(q)src}" ;;
+    .zshrc) print -r -- "source ${(q)src}" ;;
     *) cat "$src" ;;
   esac
 }
@@ -63,6 +63,10 @@ for file in "${files[@]}"; do
     exit 1
   elif [[ ! -e $dest ]]; then
     print "Create  $dest"
+  elif [[ $file == .config/zsh/projects.zsh ]]; then
+    # Only seed the project list once. Its contents belong to this machine.
+    print "Current $dest (local)"
+    continue
   elif render "$file" | cmp -s - "$dest"; then
     print "Current $dest"
     continue
