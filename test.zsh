@@ -7,7 +7,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/test home"
 repo="$tmp/a clone with spaces"
 mkdir "$HOME" "$repo"
-cp -R "$root"/{install,zsh,git,terminal,zed,vendor} "$repo/"
+cp -R "$root"/{install,zsh,git,terminal,zed,t3,vendor} "$repo/"
 cd "$repo"
 for script in "$root/bootstrap.zsh" install zsh/zshrc zsh/*.zsh vendor/pure/{async,prompt_pure_setup}; do /bin/zsh -n "$script"; done
 ./install --all >/dev/null
@@ -17,6 +17,8 @@ for script in "$root/bootstrap.zsh" install zsh/zshrc zsh/*.zsh vendor/pure/{asy
 [[ -f "$HOME/.config/zsh/projects.zsh" ]]
 [[ $(./install --all --apply | grep -c '^Current') == 9 ]]
 cmp zed/settings.json "$HOME/.config/zed/settings.json"
+cmp zed/keymap.json "$HOME/.config/zed/keymap.json"
+[[ ! -e "$HOME/.t3" ]]
 cmp terminal/tmux.conf "$HOME/.tmux.conf"
 [[ $(git config --global --get alias.st) == status ]]
 

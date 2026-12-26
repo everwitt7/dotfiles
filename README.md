@@ -12,7 +12,7 @@ git clone https://github.com/everwitt7/dotfiles.git ~/dotfiles && ~/dotfiles/boo
 
 If Git is missing, download [bootstrap.zsh](https://github.com/everwitt7/dotfiles/blob/main/bootstrap.zsh) with **Download raw file**, review it and run `/bin/zsh -f ~/Downloads/bootstrap.zsh`. It offers to request Apple Command Line Tools. Finish the Apple installer and run the same command again. The script clones the repository if needed.
 
-Review the preview before approving the installation. The default installs Zsh. Add `--all` to include Git, terminal and Zed settings. Conflicting files are backed up and your local project list is preserved. Applications and optional packages are separate.
+Review the preview before approving the installation. The default installs Zsh. Add `--all` to include Git, terminal and Zed settings. Conflicting files are backed up and your local project list is preserved. Install applications separately with [Homebrew Bundle](#homebrew-packages).
 
 For an existing clone, run `~/dotfiles/bootstrap.zsh` directly. It checks that the checkout is clean and matches the public main branch. It leaves existing Git remotes in place. Pushing changes still requires write access.
 
@@ -82,11 +82,18 @@ Interactive login and non-login terminals load the same setup. Scripts and plain
 
 Two runtime files from [Pure v1.22.0](https://github.com/sindresorhus/pure/tree/v1.22.0) are included under [vendor/pure](vendor/pure). They are the upstream `pure.zsh` and `async.zsh`, named `prompt_pure_setup` and `async` for Zsh autoloading. See the [Pure license](vendor/pure/LICENSE) and [zsh-async license](vendor/pure/LICENSE-async). No second checkout, plugin manager or prompt installation is needed. To upgrade, review and replace the pair together, check the licenses and run the tests.
 
+### App settings
+
+Track settings you want on every Mac. Keep accounts, project paths, remote connections and history on each device.
+
+- **Zed** has [editor settings](zed/settings.json) and [keybindings](zed/keymap.json). Preview with `./install --zed` and apply with `./install --zed --apply`. The installer copies both files into `~/.config/zed/`.
+- **T3 Code** has an [empty example](t3/settings.example.json) for future shared preferences. The installer leaves T3 untouched, even with `--all`.
+
 ### Homebrew packages
 
-The [Brewfile](Brewfile) lists command-line tools, everyday apps and JetBrains Mono. Zsh setup works independently. Neither the installer nor the bootstrap script runs Homebrew Bundle.
+The [Brewfile](Brewfile) enables every listed package, including Google Cloud CLI, VPN clients and personal apps. The sections are for readability. Neither the installer nor the bootstrap script runs Homebrew Bundle.
 
-With Homebrew installed, preview the enabled packages first. Run the last command only if you want the full default selection.
+With Homebrew installed, preview the list first. Run the last command to install the full selection.
 
 ```sh
 cd ~/dotfiles
@@ -94,7 +101,10 @@ brew bundle list --all
 brew bundle install --no-upgrade
 ```
 
-Commented entries are optional. For a single Mac, install just the package you need, for example `brew install --cask gcloud-cli`. This keeps the checkout clean for `bootstrap.zsh --check`. Edit the Brewfile when changing the shared defaults.
+For a smaller setup, install individual packages such as `brew install --cask zed`. This keeps the checkout clean for `bootstrap.zsh --check`.
+
+- **ChatGPT** includes Codex desktop. The separate **Codex** cask puts the `codex` command on your shell's PATH.
+- **Hex** uses the third-party `anomalyco/tap` and requires Apple silicon and macOS 15 or later.
 
 The font package includes JetBrains Mono and JetBrains Mono NL. The WezTerm preset requests Zed Mono. If that font is unavailable, select JetBrains Mono in your local WezTerm settings.
 

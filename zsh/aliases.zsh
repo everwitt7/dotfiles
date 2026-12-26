@@ -8,10 +8,8 @@ alias src='exec zsh -l'
 
 if (( $+commands[nvim] )); then alias vim=nvim v=nvim; fi
 if (( $+commands[zed] )); then alias code=zed cursor=zed; fi
-if (( $+commands[hx] )); then alias x=hx; fi
 if (( $+commands[herdr] )); then alias hd=herdr; fi
 if (( $+commands[lazygit] )); then alias lg=lazygit; fi
-if (( $+commands[zoxide] )); then alias z=zoxide; fi
 if (( $+commands[claude] )); then alias c=claude; fi
 
 alias python=python3 pip=pip3

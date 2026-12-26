@@ -4,13 +4,10 @@
 # Command-line tools
 brew "tmux"
 brew "neovim"
-brew "helix"
 brew "lazygit"
 brew "gh"
-brew "zoxide"
 brew "ripgrep"
 brew "fzf"
-brew "bat"
 brew "uv"
 
 # Everyday apps
@@ -31,34 +28,31 @@ cask "zoom"
 cask "freedom"
 cask "selfcontrol"
 
-# Optional packages below. Leave these commented for the default setup.
-
 # Editors and terminal
-# cask "zed"
-# cask "wezterm"
-# cask "visual-studio-code"
+cask "zed"
+cask "wezterm"
 
 # AI assistants
-# cask "chatgpt"  # Includes Codex desktop.
-# cask "codex"    # Codex CLI.
-# cask "claude"
-# cask "claude-code"
-# cask "t3-code"
+cask "chatgpt"  # Includes Codex desktop.
+cask "codex"    # Provides the codex command on PATH.
+cask "claude"
+cask "claude-code"
+cask "t3-code"
 
 # Backend development
-# cask "docker-desktop"
-# cask "mongodb-compass"
+cask "docker-desktop"
+cask "mongodb-compass"
 
 # Google Cloud
-# cask "gcloud-cli"
+cask "gcloud-cli"
 
 # VPN
-# cask "tunnelblick"
+cask "tunnelblick"
 
-# Local dictation on Apple silicon, macOS 15 or newer. Enable both lines.
-# tap "anomalyco/tap"
-# cask "anomalyco/tap/hex"
+# Local dictation on Apple silicon, macOS 15 or newer.
+tap "anomalyco/tap"
+cask "anomalyco/tap/hex"
 
 # Personal apps
-# cask "spotify"
-# cask "protonvpn"
+cask "spotify"
+cask "protonvpn"
