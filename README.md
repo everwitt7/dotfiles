@@ -82,9 +82,21 @@ Interactive login and non-login terminals load the same setup. Scripts and plain
 
 Two runtime files from [Pure v1.22.0](https://github.com/sindresorhus/pure/tree/v1.22.0) are included under [vendor/pure](vendor/pure). They are the upstream `pure.zsh` and `async.zsh`, named `prompt_pure_setup` and `async` for Zsh autoloading. See the [Pure license](vendor/pure/LICENSE) and [zsh-async license](vendor/pure/LICENSE-async). No second checkout, plugin manager or prompt installation is needed. To upgrade, review and replace the pair together, check the licenses and run the tests.
 
-### Other tools
+### Homebrew packages
 
-To install optional command-line tools with Homebrew, review [Brewfile](Brewfile) and run `brew bundle --file="$HOME/dotfiles/Brewfile"`. GUI apps and fonts are separate. The WezTerm preset uses Zed Mono. The standalone `./install` command never installs packages.
+The [Brewfile](Brewfile) lists command-line tools, everyday apps and JetBrains Mono. Zsh setup works independently. Neither the installer nor the bootstrap script runs Homebrew Bundle.
+
+With Homebrew installed, preview the enabled packages first. Run the last command only if you want the full default selection.
+
+```sh
+cd ~/dotfiles
+brew bundle list --all
+brew bundle install --no-upgrade
+```
+
+Commented entries are optional. For a single Mac, install just the package you need, for example `brew install --cask gcloud-cli`. This keeps the checkout clean for `bootstrap.zsh --check`. Edit the Brewfile when changing the shared defaults.
+
+The font package includes JetBrains Mono and JetBrains Mono NL. The WezTerm preset requests Zed Mono. If that font is unavailable, select JetBrains Mono in your local WezTerm settings.
 
 Keep Git identity and conditional includes in `~/.gitconfig`. Existing settings there take precedence over the shared defaults. Check the author from inside each checkout with `git var GIT_AUTHOR_IDENT` before committing. Store credentials in the approved credential manager, outside these files.
 
