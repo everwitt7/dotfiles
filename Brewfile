@@ -49,9 +49,12 @@ cask "gcloud-cli"
 # VPN
 cask "tunnelblick"
 
-# Local dictation on Apple silicon, macOS 15 or newer.
-tap "anomalyco/tap"
-cask "anomalyco/tap/hex"
+# Dictation
+cask "wispr-flow"
+
+# Keep using Wispr Flow until Hex proves to be a viable replacement.
+# tap "anomalyco/tap"
+# cask "anomalyco/tap/hex"
 
 # Personal apps
 cask "spotify"

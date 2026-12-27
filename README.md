@@ -105,7 +105,7 @@ Track settings you want on every Mac. Keep accounts, project paths, remote conne
 
 ### Homebrew packages
 
-The [Brewfile](Brewfile) enables every listed package, including Google Cloud CLI, VPN clients and personal apps. The sections are for readability. Full setup runs Homebrew Bundle automatically.
+Full setup runs Homebrew Bundle for the enabled entries in the [Brewfile](Brewfile), including Google Cloud CLI, VPN clients and personal apps.
 
 To manage packages separately, preview the list and run the last command to install the missing entries.
 
@@ -118,7 +118,7 @@ brew bundle install --no-upgrade
 For a smaller setup, install individual packages such as `brew install --cask zed`. This keeps the checkout clean for `bootstrap.zsh --check`.
 
 - **ChatGPT** includes Codex desktop. The separate **Codex** cask puts the `codex` command on your shell's PATH.
-- **Hex** uses the third-party `anomalyco/tap` and requires Apple silicon and macOS 15 or later.
+- **Wispr Flow** is the default dictation app. Hex and its third-party tap stay commented out until Hex proves it can replace Wispr Flow for both notes and coding prompts.
 
 The font package includes JetBrains Mono and JetBrains Mono NL for Obsidian. WezTerm uses its default font family at 14 pt.
 
