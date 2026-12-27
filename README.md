@@ -19,6 +19,19 @@ If a package fails, fix the reported issue and rerun `~/dotfiles/setup`. If the 
 
 For **configuration only**, run `~/dotfiles/bootstrap.zsh` for Zsh or add `--all` for Git, terminals and Zed. Both skip Homebrew and scheduling.
 
+### 1Password in Brave and Chrome
+
+Full setup installs the 1Password desktop app. Existing password managers and saved logins stay in place. Sign in to the approved 1Password account on this device.
+
+Select the intended browser profile, then run the matching command. Each opens the [official 1Password listing](https://chromewebstore.google.com/detail/aeblfdkhhhdcdjpifhhbdiojplfjncoa) without running package setup.
+
+```sh
+~/dotfiles/setup --extensions brave
+~/dotfiles/setup --extensions chrome
+```
+
+Confirm the profile and publisher (AgileBits Inc), review permissions and add the extension. Repeat for each profile that needs it. Verify saving and autofill with one login before disabling competing password prompts. Keep personal vaults off work-only devices.
+
 ### Verify setup
 
 Run `~/dotfiles/setup --check` for the full setup. For configuration only, run `~/dotfiles/bootstrap.zsh --check` with the same `--all` selection. The checks require network access and report missing packages, inactive maintenance or file differences for the selected setup. They do not install anything. Verify logins, project tools, VPN access and note syncing separately.

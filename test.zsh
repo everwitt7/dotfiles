@@ -9,6 +9,23 @@ repo="$tmp/a clone with spaces"
 mkdir "$HOME" "$repo"
 cp -R "$root"/{install,zsh,git,terminal,zed,t3,vendor} "$repo/"
 cd "$repo"
+# Exercise startup without invoking Homebrew from either host prefix.
+sed -e 's|/opt/homebrew|"$HOME"/opt/homebrew|g' \
+    -e 's|/usr/local|"$HOME"/usr/local|g' "$root/zsh/paths.zsh" > zsh/paths.zsh
+grep -Fxq 'cask "1password"' "$root/Brewfile" || { print -u2 'Missing 1Password cask.'; exit 1; }
+if grep -Eq '^cask "bitwarden"' "$root/Brewfile"; then exit 1; fi
+
+# Exercise only the extension shortcut. Neither a browser nor setup should run.
+sed 's|/usr/bin/open|/usr/bin/printf "%s\\n"|g' "$root/setup" > "$tmp/setup-test"
+expected='https://chromewebstore.google.com/detail/aeblfdkhhhdcdjpifhhbdiojplfjncoa'
+for browser in brave chrome; do
+  case $browser in
+    brave) app='Brave Browser' ;;
+    chrome) app='Google Chrome' ;;
+  esac
+  [[ $(/bin/zsh -f "$tmp/setup-test" --extensions "$browser") == $'-a\n'"$app"$'\n'"$expected" ]]
+done
+if /bin/zsh -f "$tmp/setup-test" --extensions unknown 2>/dev/null; then exit 1; fi
 plutil -lint "$root/maintenance/local.dotfiles.brewup.plist" >/dev/null
 for script in "$root/maintenance/brewup" "$root/setup" "$root/bootstrap.zsh" install zsh/zshrc zsh/*.zsh vendor/pure/{async,prompt_pure_setup}; do /bin/zsh -n "$script"; done
 ./install --all >/dev/null

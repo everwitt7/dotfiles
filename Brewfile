@@ -13,7 +13,7 @@ brew "uv"
 # Everyday apps
 cask "brave-browser"
 cask "google-chrome"
-cask "bitwarden"
+cask "1password"
 cask "raycast"
 
 # Notes

@@ -159,4 +159,7 @@ if [[ -f $HOME/.zprofile ]]; then print 'An existing ~/.zprofile is still presen
 if ! git -C "$repo" config --get user.name >/dev/null || ! git -C "$repo" config --get user.email >/dev/null; then
   print 'Git author details are incomplete. Set an approved name and email before committing.'
 fi
+if (( full && !check )) && [[ -z $previous ]]; then
+  print 'Optional 1Password extension: choose a profile, then run ~/dotfiles/setup --extensions brave or ~/dotfiles/setup --extensions chrome.'
+fi
 print 'Still verify the approved work accounts, project tools, VPN and notes on this device.'
